@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Playwright output
+playwright-report/
+test-results/
+blob-report/
+
+# Environment files (keep the template)
+.env*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+# Logs
+*.log
+npm-debug.log*
+
+# Build / coverage output (if added later)
+dist/
+coverage/
+
+# Allure reporting (if added later)
+allure-results/
+allure-report/
+
+# Other editors
+.idea/
