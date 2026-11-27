@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Practice Study Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+  :root {
+    --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0efeb; --text: #1f2328; --muted: #5b6168;
+    --border: #e2e0da; --accent: #2f6fdd; --accent-soft: #e6eefc; --green: #1f8a4c; --green-soft: #e3f4ea;
+    --amber: #9a6200; --amber-soft: #fdf1dc; --red: #b42318; --red-soft: #fdeceb; --code-bg: #0d1117;
+    --radius: 10px; --sidebar: 270px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161a; --surface: #1b1e23; --surface-2: #23272e; --text: #e6e6e6; --muted: #a0a6ad;
+      --border: #30353d; --accent: #7aa7ff; --accent-soft: #1f2a40; --green: #5fd08f; --green-soft: #17301f;
+      --amber: #f0b453; --amber-soft: #352914; --red: #ff8a80; --red-soft: #3a1c1a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161a; --surface: #1b1e23; --surface-2: #23272e; --text: #e6e6e6; --muted: #a0a6ad;
+    --border: #30353d; --accent: #7aa7ff; --accent-soft: #1f2a40; --green: #5fd08f; --green-soft: #17301f;
+    --amber: #f0b453; --amber-soft: #352914; --red: #ff8a80; --red-soft: #3a1c1a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  .layout { display: flex; align-items: flex-start; max-width: 1280px; margin: 0 auto; }
+  aside { position: sticky; top: 0; width: var(--sidebar); flex-shrink: 0; height: 100vh; overflow-y: auto; padding: 24px 16px 40px 20px; border-right: 1px solid var(--border); }
+  main { flex: 1; min-width: 0; padding: 32px 40px 80px; }
+  .brand { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .brand-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .theme-toggle { font-size: 13px; padding: 6px 10px; margin-bottom: 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; }
+  nav .group { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; font-weight: 600; }
+  nav a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 14px; }
+  nav a:hover { background: var(--surface-2); }
+  nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .mobile-nav { display: none; }
+  @media (max-width: 900px) {
+    aside { display: none; }
+    main { padding: 20px 16px 60px; }
+    .mobile-nav { display: block; margin-bottom: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .mobile-nav summary { padding: 12px 14px; font-weight: 600; cursor: pointer; }
+    .mobile-nav nav { padding: 0 10px 12px; }
+  }
+
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 26px; margin: 64px 0 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  h2 .num { color: var(--accent); margin-right: 8px; }
+  h3 { font-size: 19px; margin: 34px 0 8px; }
+  h4 { font-size: 16px; margin: 18px 0 6px; }
+  p { margin: 10px 0; }
+  a { color: var(--accent); }
+  .lead { font-size: 18px; color: var(--muted); max-width: 760px; }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .9em; }
+  :not(pre) > code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px; }
+
+  .code { margin: 14px 0; border-radius: var(--radius); overflow: hidden; border: 1px solid #22272e; }
+  .code-head { display: flex; justify-content: space-between; align-items: center; background: #161b22; color: #9aa4af; font-size: 12px; padding: 6px 12px; font-family: ui-monospace, Consolas, monospace; }
+  .copy { background: transparent; border: 1px solid #30363d; color: #c9d1d9; border-radius: 6px; font-size: 12px; padding: 2px 8px; cursor: pointer; }
+  .copy:hover { background: #21262d; }
+  pre { margin: 0; overflow-x: auto; background: var(--code-bg); }
+  pre code.hljs, pre code { display: block; padding: 14px 16px; font-size: 14px; line-height: 1.55; background: var(--code-bg); color: #e6edf3; }
+
+  .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .pill { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 14px 0; }
+  .grid .card { margin: 0; }
+  .card h4 { margin-top: 0; }
+  .note, .tip, .warn, .bad { border-radius: var(--radius); padding: 12px 16px; margin: 14px 0; border-left: 4px solid; }
+  .note { background: var(--accent-soft); border-color: var(--accent); }
+  .tip { background: var(--green-soft); border-color: var(--green); }
+  .warn { background: var(--amber-soft); border-color: var(--amber); }
+  .bad { background: var(--red-soft); border-color: var(--red); }
+  .note strong:first-child, .tip strong:first-child, .warn strong:first-child, .bad strong:first-child { display: block; margin-bottom: 2px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 15px; background: var(--surface); }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); margin: 14px 0; }
+  .table-wrap table { margin: 0; }
+
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 5px; font-family: ui-monospace, Consolas, monospace; }
+  .b-get { background: var(--green-soft); color: var(--green); }
+  .b-post { background: var(--accent-soft); color: var(--accent); }
+  .b-put, .b-patch { background: var(--amber-soft); color: var(--amber); }
+  .b-delete { background: var(--red-soft); color: var(--red); }
+
+  details.quiz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 10px 0; }
+  details.quiz summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
+  details.quiz .answer { padding: 4px 16px 14px; border-top: 1px solid var(--border); }
+
+  .flow { display: flex; flex-direction: column; margin: 18px 0; }
+  .flow-step { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; }
+  .flow-step .n { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .flow-arrow { text-align: center; color: var(--muted); padding: 4px 0; line-height: 1; }
+
+  .checklist label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .checklist label:last-child { border-bottom: none; }
+  .checklist input { margin-top: 5px; }
+
+  footer { margin-top: 60px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside>
+    <div class="brand">API Practice Study Guide</div>
+    <div class="brand-sub">Plain Playwright · Restful-Booker · interview prep</div>
+    <button class="theme-toggle" type="button" onclick="toggleTheme()">◐ Toggle theme</button>
+    <nav id="toc">
+      <div class="group">Start</div>
+      <a href="#overview">Overview</a>
+      <a href="#setup">1. Workspace setup</a>
+      <a href="#basics">2. Request &amp; response basics</a>
+
+      <div class="group">Methods</div>
+      <a href="#get">3. GET</a>
+      <a href="#printing">4. Printing &amp; arrays</a>
+      <a href="#post-inline">5. POST – inline payload</a>
+      <a href="#post-json">6. POST – JSON file payload</a>
+      <a href="#auth">7. Authentication &amp; hooks</a>
+      <a href="#put">8. PUT</a>
+      <a href="#patch">9. PATCH</a>
+      <a href="#delete">10. DELETE</a>
+
+      <div class="group">Reference</div>
+      <a href="#compare">11. Methods compared</a>
+      <a href="#assertions">12. Assertion cheat sheet</a>
+      <a href="#mistakes">13. Mistakes &amp; fixes</a>
+      <a href="#interview">14. Interview Q&amp;A</a>
+      <a href="#tasks">15. Practice tasks</a>
+      <a href="#commands">16. Commands</a>
+    </nav>
+  </aside>
+
+  <main>
+    <details class="mobile-nav"><summary>☰ Contents</summary><nav id="toc-mobile"></nav></details>
+
+    <!-- ================= HERO ================= -->
+    <div class="hero">
+      <h1>API Practice Study Guide</h1>
+      <p class="lead">Everything from today's practice session: GET, POST, PUT, PATCH and DELETE against Restful-Booker, with inline and JSON-file payloads, response code assertions and response data assertions – written in plain Playwright, the way you'd write it in an interview.</p>
+      <div class="pill-row">
+        <span class="pill">No custom fixtures</span>
+        <span class="pill">Built-in <code>request</code> fixture</span>
+        <span class="pill">Full URLs</span>
+        <span class="pill">Interview-ready</span>
+      </div>
+    </div>
+
+    <!-- ================= OVERVIEW ================= -->
+    <h2 id="overview">Overview</h2>
+    <p>API under test: <code>https://restful-booker.herokuapp.com</code> – a public practice API for hotel bookings.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Method</th><th>Endpoint</th><th>Purpose</th><th>Token?</th></tr>
+      <tr><td><span class="badge b-get">GET</span></td><td><code>/booking</code></td><td>List all booking ids</td><td>No</td></tr>
+      <tr><td><span class="badge b-get">GET</span></td><td><code>/booking/{id}</code></td><td>Get one booking</td><td>No</td></tr>
+      <tr><td><span class="badge b-post">POST</span></td><td><code>/booking</code></td><td>Create a booking</td><td>No</td></tr>
+      <tr><td><span class="badge b-post">POST</span></td><td><code>/auth</code></td><td>Log in, get a token</td><td>No</td></tr>
+      <tr><td><span class="badge b-put">PUT</span></td><td><code>/booking/{id}</code></td><td>Replace a booking (all fields)</td><td><strong>Yes</strong></td></tr>
+      <tr><td><span class="badge b-patch">PATCH</span></td><td><code>/booking/{id}</code></td><td>Change some fields</td><td><strong>Yes</strong></td></tr>
+      <tr><td><span class="badge b-delete">DELETE</span></td><td><code>/booking/{id}</code></td><td>Remove a booking</td><td><strong>Yes</strong></td></tr>
+      <tr><td><span class="badge b-get">GET</span></td><td><code>/ping</code></td><td>Health check (returns 201)</td><td>No</td></tr>
+    </table></div>
+
+    <h3>Final practice workspace</h3>
+    <div class="code"><div class="code-head"><span>playwright-api-practice/</span><button class="copy">Copy</button></div><pre><code class="language-plaintext">playwright-api-practice/
+├── test-data/
+│   ├── booking.json                  ← create payload (Jim Brown)
+│   ├── invalid-booking.json          ← firstname missing (negative test)
+│   ├── update-booking.json           ← PUT payload
+│   └── partial-update-booking.json   ← PATCH payload
+├── tests/
+│   ├── helpers.ts                    ← BASE_URL, getToken(), createBooking()
+│   ├── 01-get.spec.ts
+│   ├── 02-post-inline.spec.ts
+│   ├── 03-post-json.spec.ts
+│   ├── 04-put.spec.ts
+│   ├── 05-patch.spec.ts
+│   └── 06-delete.spec.ts
+├── package.json
+├── playwright.config.ts
+└── tsconfig.json</code></pre></div>
+
+    <!-- ================= 1. SETUP ================= -->
+    <h2 id="setup"><span class="num">1</span>Workspace setup</h2>
+    <div class="code"><div class="code-head"><span>PowerShell</span><button class="copy">Copy</button></div><pre><code class="language-bash">mkdir C:\PW_AUTOMATION_PERSONAL_WORKSPACE\playwright-api-practice
+cd C:\PW_AUTOMATION_PERSONAL_WORKSPACE\playwright-api-practice
+
+npm init -y
+npm i -D @playwright/test typescript @types/node
+
+mkdir tests, test-data
+code .</code></pre></div>
+
+    <h3>What the commands do</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Command</th><th>Meaning</th></tr>
+      <tr><td><code>npm init</code></td><td>Creates <code>package.json</code> – the project's ID card: name, version, scripts and installed packages.</td></tr>
+      <tr><td><code>-y</code></td><td>"Yes to everything" – skips the ~10 questions and uses default answers.</td></tr>
+      <tr><td><code>npm i</code></td><td>Short for <code>npm install</code>: downloads packages into <code>node_modules/</code> and creates <code>package-lock.json</code> (exact versions).</td></tr>
+      <tr><td><code>-D</code></td><td>Short for <code>--save-dev</code>: records them under <code>devDependencies</code> (needed for testing, not for a product).</td></tr>
+      <tr><td><code>@playwright/test</code></td><td>Test runner, <code>expect</code>, and the built-in <code>request</code> fixture. <strong>The only package strictly required.</strong></td></tr>
+      <tr><td><code>typescript</code></td><td>Compiler used by <code>npx tsc</code> to check types.</td></tr>
+      <tr><td><code>@types/node</code></td><td>Type definitions for Node built-ins: <code>fs</code>, <code>path</code>, <code>__dirname</code>, <code>Buffer</code>.</td></tr>
+    </table></div>
+    <div class="warn"><strong>Don't install browsers</strong>Skip <code>npx playwright install</code> and <code>npm init playwright@latest</code>. They download browsers and add UI examples – API testing never uses them.</div>
+
+    <h3>playwright.config.ts</h3>
+    <div class="code"><div class="code-head"><span>playwright.config.ts</span><button class="copy">Copy</button></div><pre><code class="language-typescript">import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  reporter: [['list'], ['html', { open: 'never' }]],
+});</code></pre></div>
+    <p>No <code>baseURL</code> on purpose – every test uses the full URL, which keeps files standalone and interview-style.</p>
+
+    <h3>tsconfig.json</h3>
+    <div class="code"><div class="code-head"><span>tsconfig.json</span><button class="copy">Copy</button></div><pre><code class="language-json">{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["tests", "playwright.config.ts"]
+}</code></pre></div>
+    <div class="table-wrap"><table>
+      <tr><th>Setting</th><th>Why it's needed</th></tr>
+      <tr><td><code>"types": ["node"]</code></td><td>Makes <code>fs</code>, <code>path</code>, <code>__dirname</code>, <code>Buffer</code> known to TypeScript</td></tr>
+      <tr><td><code>"resolveJsonModule": true</code></td><td>Allows <code>import data from './file.json'</code></td></tr>
+      <tr><td><code>"noEmit": true</code></td><td><code>tsc</code> only checks – Playwright runs the <code>.ts</code> files itself</td></tr>
+    </table></div>
+
+    <h3>Quick check test</h3>
+    <div class="code"><div class="code-head"><span>tests/check.spec.ts</span><button class="copy">Copy</button></div><pre><code class="language-typescript">import { test, expect } from '@playwright/test';
+
+test('setup works', async ({ request }) =&gt; {
+  const response = await request.get('https://restful-booker.herokuapp.com/ping');
+  expect(response.status()).toBe(201);
+});</code></pre></div>
+
+    <!-- ================= 2. BASICS ================= -->
+    <h2 id="basics"><span class="num">2</span>Request &amp; response basics</h2>
+
+    <h3>The built-in request fixture</h3>
+    <p>In <code>async ({ request }) =&gt; { ... }</code>, <code>request</code> is <strong>Playwright's built-in fixture</strong>. It gives each test an <code>APIRequestContext</code> – an HTTP client – created before the test and cleaned up after. No setup required.</p>
+    <div class="table-wrap"><table>
+      <tr><th></th><th>Where from</th><th>Used today?</th></tr>
+      <tr><td><code>request</code></td><td>Built into Playwright</td><td>✅ Yes</td></tr>
+      <tr><td><code>bookingClient</code>, <code>existingBooking</code>…</td><td>Custom – written in the framework</td><td>❌ No</td></tr>
+    </table></div>
+
+    <h3>The request methods</h3>
+    <div class="code"><div class="code-head"><span>All five</span><button class="copy">Copy</button></div><pre><code class="language-typescript">await request.get(url, options);
+await request.post(url, options);
+await request.put(url, options);
+await request.patch(url, options);
+await request.delete(url, options);</code></pre></div>
+
+    <h3>Request options</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Option</th><th>Purpose</th><th>Example</th></tr>
+      <tr><td><code>data</code></td><td>Body. Objects become JSON automatically (and <code>Content-Type: application/json</code> is set)</td><td><code>{ data: payload }</code></td></tr>
+      <tr><td><code>params</code></td><td>Query parameters</td><td><code>{ params: { firstname: 'Jim' } }</code> → <code>?firstname=Jim</code></td></tr>
+      <tr><td><code>headers</code></td><td>Extra headers, e.g. auth</td><td><code>{ headers: { Cookie: `token=${token}` } }</code></td></tr>
+      <tr><td><code>timeout</code></td><td>Max ms for this request</td><td><code>{ timeout: 10000 }</code></td></tr>
+      <tr><td><code>failOnStatusCode</code></td><td>Throw on any non-2xx (default <code>false</code>)</td><td><code>{ failOnStatusCode: true }</code></td></tr>
+    </table></div>
+
+    <h3>Reading the response</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Method</th><th>Returns</th><th>Needs <code>await</code>?</th></tr>
+      <tr><td><code>response.status()</code></td><td>e.g. <code>200</code></td><td>No</td></tr>
+      <tr><td><code>response.ok()</code></td><td><code>true</code> for 200–299</td><td>No</td></tr>
+      <tr><td><code>response.statusText()</code></td><td>e.g. <code>'OK'</code>, <code>'Forbidden'</code></td><td>No</td></tr>
+      <tr><td><code>response.headers()</code></td><td>Header object (lower-case names)</td><td>No</td></tr>
+      <tr><td><code>await response.json()</code></td><td>Body parsed from JSON</td><td><strong>Yes</strong></td></tr>
+      <tr><td><code>await response.text()</code></td><td>Body as plain text</td><td><strong>Yes</strong></td></tr>
+    </table></div>
+    <div class="bad"><strong>Response object ≠ response data</strong><code>console.log(response)</code> prints Playwright's wrapper object (URL, status, internals) – not the data. To see the data: <code>console.log(await response.json())</code>.</div>
+
+    <h3>The three kinds of assertion</h3>
+    <div class="grid">
+      <div class="card"><h4>Response code</h4><code>status()</code>, <code>ok()</code>, <code>statusText()</code><br>Did it succeed or fail <em>as expected</em>?</div>
+      <div class="card"><h4>Headers</h4><code>headers()['content-type']</code><br>Is it the right format?</div>
+      <div class="card"><h4>Response data</h4><code>await response.json()</code> + <code>toBe</code>, <code>toEqual</code>, <code>toHaveProperty</code>, <code>typeof</code><br>Structure, types, values</div>
+    </div>
+    <div class="tip"><strong>Order matters</strong>Assert the status code <em>first</em>, then the body. A wrong status makes body assertions fail with confusing messages.</div>
+
+    <!-- ================= 3. GET ================= -->
+    <h2 id="get"><span class="num">3</span>GET – read data</h2>
+    <p>GET <strong>has no body</strong>. Data goes in the URL: as a <strong>path parameter</strong> (<code>/booking/123</code> – one item) or <strong>query parameters</strong> (<code>?firstname=Jim</code> – filter a list).</p>
+
+    <div class="code"><div class="code-head"><span>tests/01-get.spec.ts</span><button class="copy">Copy</button></div><pre><code class="language-typescript">import { test, expect } from '@playwright/test';
+
+const BASE_URL = 'https://restful-booker.herokuapp.com';
+
+test.describe('Lesson 1 - GET requests', () =&gt; {
+
+  test('GET all booking ids', async ({ request }) =&gt; {
+    const response = await request.get(`${BASE_URL}/booking`);
+
+    // Response code
+    expect(response.status()).toBe(200);
+    expect(response.ok()).toBeTruthy();
+    expect(response.statusText()).toBe('OK');
+
+    // Header
+    expect(response.headers()['content-type']).toContain('application/json');
+
+    // Response data
+    const body = await response.json();
+    expect(Array.isArray(body)).toBe(true);
+    expect(body.length).toBeGreaterThan(0);
+    expect(body[0]).toHaveProperty('bookingid');
+    expect(typeof body[0].bookingid).toBe('number');
+  });
+
+  test('GET a single booking by id', async ({ request }) =&gt; {
+    // Chaining: get a real id first
+    const list = await (await request.get(`${BASE_URL}/booking`)).json();
+    const bookingId = list[0].bookingid;
+
+    const response = await request.get(`${BASE_URL}/booking/${bookingId}`);
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+    // Structure
+    expect(body).toHaveProperty('firstname');
+    expect(body).toHaveProperty('bookingdates.checkin');   // nested
+    // Types
+    expect(typeof body.firstname).toBe('string');
+    expect(typeof body.totalprice).toBe('number');
+    expect(typeof body.depositpaid).toBe('boolean');
+  });
+
+  test('GET bookings filtered by name (query params)', async ({ request }) =&gt; {
+    const list = await (await request.get(`${BASE_URL}/booking`)).json();
+    const bookingId = list[0].bookingid;
+    const booking = await (await request.get(`${BASE_URL}/booking/${bookingId}`)).json();
+
+    const response = await request.get(`${BASE_URL}/booking`, {
+      params: { firstname: booking.firstname, lastname: booking.lastname },
+    });
+    expect(response.status()).toBe(200);
+
+    const ids = (await response.json()).map((item: { bookingid: number }) =&gt; item.bookingid);
+    expect(ids).toContain(bookingId);
+  });
+
+  test('GET a non-existent booking returns 404', async ({ request }) =&gt; {
+    const response = await request.get(`${BASE_URL}/booking/999999999`);
+
+    expect(response.status()).toBe(404);
+    expect(response.ok()).toBeFalsy();
+    expect(response.statusText()).toBe('Not Found');
+    expect(await response.text()).toBe('Not Found');   // plain text, NOT JSON
+  });
+
+  test('GET responds within 5 seconds', async ({ request }) =&gt; {
+    const start = Date.now();
+    const response = await request.get(`${BASE_URL}/booking`);
+    const duration = Date.now() - start;
+
+    expect(response.status()).toBe(200);
+    expect(duration).toBeLessThan(5000);
+  });
+});</code></pre></div>
+    <div class="note"><strong>Shared server</strong>Restful-Booker is public; <code>list[0]</code> may be someone else's odd data. If a type check fails, re-run.</div>
+
+    <!-- ================= 4. PRINTING ================= -->
+    <h2 id="printing"><span class="num">4</span>Printing data &amp; working with arrays</h2>
+    <p><code>GET /booking</code> returns an <strong>array of objects</strong>: <code>[{ bookingid: 512 }, { bookingid: 87 }, ...]</code></p>
+
+    <div class="code"><div class="code-head"><span>Ways to print</span><button class="copy">Copy</button></div><pre><code class="language-typescript">const body = await response.json();
+
+console.log(body);                                 // whole array (long lists show "... N more items")
+console.log(`Total: ${body.length}`);              // how many
+console.table(body);                               // as a table
+console.log(JSON.stringify(body, null, 2));        // full JSON, nothing cut off
+
+const ids = body.map((item: { bookingid: number }) =&gt; item.bookingid);
+console.log(ids);                                  // [512, 87, ...]
+
+for (const item of body) console.log(item.bookingid);   // one per line (objects → .bookingid)
+for (const id of ids) console.log(id);                  // one per line (numbers → print directly)</code></pre></div>
+
+    <h3>What .map() does</h3>
+    <div class="code"><div class="code-head"><span>Anatomy</span><button class="copy">Copy</button></div><pre><code class="language-typescript">const ids = body.map(  (item: { bookingid: number }) =&gt; item.bookingid  );
+//    │       │    │    └────────── arrow function (a "callback") ──────────┘
+//    │       │    └ map: runs the function once per item, collects results in a NEW array
+//    │       └ body: the original array (not changed)
+//    └ ids: the new array</code></pre></div>
+    <div class="code"><div class="code-head"><span>Step by step</span><button class="copy">Copy</button></div><pre><code class="language-plaintext">body = [ { bookingid: 512 }, { bookingid: 87 }, { bookingid: 1043 } ]
+   item = { bookingid: 512 }   → returns 512
+   item = { bookingid: 87 }    → returns 87
+   item = { bookingid: 1043 }  → returns 1043
+ids  = [ 512, 87, 1043 ]</code></pre></div>
+    <p>The same thing as a plain loop:</p>
+    <div class="code"><div class="code-head"><span>Equivalent for loop</span><button class="copy">Copy</button></div><pre><code class="language-typescript">const ids: number[] = [];
+for (const item of body) {
+  ids.push(item.bookingid);
+}</code></pre></div>
+
+    <div class="bad"><strong>Today's bug: a column of "undefined"</strong>
+      <code>for (const item of ids) console.log(item.bookingid);</code> loops over <code>ids</code> – which already contains plain <em>numbers</em>. A number has no <code>.bookingid</code>, so every line prints <code>undefined</code>.<br>
+      <strong>Rule:</strong> <code>.bookingid</code> goes with <code>body</code> (objects); plain values go with <code>ids</code> (numbers).
+    </div>
+    <div class="tip"><strong>Type the body to catch it early</strong>
+      <code>const body: { bookingid: number }[] = await response.json();</code><br>
+      Now TypeScript knows <code>ids</code> is <code>number[]</code>, and <code>item.bookingid</code> on a number is underlined in red before you run anything.
+    </div>
+
+    <h3>Other array methods for assertions</h3>
+    <div class="code"><div class="code-head"><span>Useful in tests</span><button class="copy">Copy</button></div><pre><code class="language-typescript">body.filter((item) =&gt; item.bookingid &gt; 1000);         // keep matching items
+body.find((item) =&gt; item.bookingid === 87);            // first match or undefined
+body.some((item) =&gt; item.bookingid === 87);            // true if any match
+body.every((item) =&gt; typeof item.bookingid === 'number');   // true if ALL match
+
+expect(body.every((item) =&gt; typeof item.bookingid === 'number')).toBe(true);</code></pre></div>
+
+    <!-- ================= 5. POST INLINE ================= -->
+    <h2 id="post-inline"><span class="num">5</span>POST – inline object payload</h2>
+    <p>POST <strong>creates</strong> a resource and <strong>sends a body</strong>. "Inline" means the payload is written directly in the test. <strong>No token needed</strong> in Restful-Booker.</p>
+
+    <div class="code"><div class="code-head"><span>tests/02-post-inline.spec.ts (key tests)</span><button class="copy">Copy</button></div><pre><code class="language-typescript">import { test, expect } from '@playwright/test';
+
+const BASE_URL = 'https://restful-booker.herokuapp.com';
+
+test.describe('Lesson 2 - POST with inline payload', () =&gt; {
+
+  test('POST returns the created booking data', async ({ request }) =&gt; {
+    const payload = {
+      firstname: 'Anita',
+      lastname: 'Sahu',
+      totalprice: 2200,
+      depositpaid: false,
+      bookingdates: { checkin: '2026-12-10', checkout: '2026-12-15' },
+      additionalneeds: 'Dinner',
+    };
+
+    const response = await request.post(`${BASE_URL}/booking`, {
+      data: payload,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    });
+
+    // Response code (Restful-Booker returns 200; many APIs return 201)
+    expect(response.status()).toBe(200);
+    expect(response.ok()).toBeTruthy();
+    expect(response.headers()['content-type']).toContain('application/json');
+
+    const body = await response.json();
+
+    // Server-generated value → check TYPE
+    expect(body.bookingid).toEqual(expect.any(Number));
+    expect(body.bookingid).toBeGreaterThan(0);
+
+    // Values we sent → check EXACT value
+    expect(body.booking.firstname).toBe('Anita');
+    expect(body.booking.bookingdates.checkin).toBe('2026-12-10');   // nested
+    expect(body.booking.firstname).toBe(payload.firstname);         // compare to payload
+
+    // Whole object
+    expect(body.booking).toEqual(payload);
+
+    // Only listed fields
+    expect(body.booking).toMatchObject({ firstname: 'Anita', totalprice: 2200 });
+  });
+
+  test('POST then GET returns the same booking', async ({ request }) =&gt; {
+    const payload = {
+      firstname: 'Kiran', lastname: 'Patra', totalprice: 999, depositpaid: true,
+      bookingdates: { checkin: '2027-01-05', checkout: '2027-01-07' },
+      additionalneeds: 'Lunch',
+    };
+
+    const postResponse = await request.post(`${BASE_URL}/booking`, { data: payload });
+    expect(postResponse.status()).toBe(200);
+    const { bookingid } = await postResponse.json();      // destructuring
+
+    const getResponse = await request.get(`${BASE_URL}/booking/${bookingid}`);
+    expect(getResponse.status()).toBe(200);
+    expect(await getResponse.json()).toEqual(payload);    // proves it was SAVED
+  });
+
+  test('POST with dynamic data', async ({ request }) =&gt; {
+    const uniqueName = `User${Date.now()}`;
+    const payload = {
+      firstname: uniqueName, lastname: 'Auto',
+      totalprice: Math.floor(Math.random() * 1000) + 100,
+      depositpaid: true,
+      bookingdates: { checkin: '2027-02-01', checkout: '2027-02-03' },
+    };
+
+    const body = await (await request.post(`${BASE_URL}/booking`, { data: payload })).json();
+    expect(body.booking.firstname).toBe(uniqueName);
+
+    const results = await (await request.get(`${BASE_URL}/booking`, {
+      params: { firstname: uniqueName },
+    })).json();
+    expect(results).toHaveLength(1);
+    expect(results[0].bookingid).toBe(body.bookingid);
+  });
+
+  test('POST without firstname fails', async ({ request }) =&gt; {
+    const payload = {
+      lastname: 'NoFirstName', totalprice: 100, depositpaid: true,
+      bookingdates: { checkin: '2027-03-01', checkout: '2027-03-02' },
+    };
+    const response = await request.post(`${BASE_URL}/booking`, { data: payload });
+
+    // Restful-Booker returns 500; a well-designed API returns 400
+    expect(response.status()).toBe(500);
+    expect(response.ok()).toBeFalsy();
+  });
+});</code></pre></div>
+
+    <div class="grid">
+      <div class="card"><h4>Values you sent</h4>Assert the <strong>exact value</strong>: <code>toBe('Anita')</code>, or the whole object: <code>toEqual(payload)</code></div>
+      <div class="card"><h4>Values the server makes</h4>Assert the <strong>type</strong>: <code>expect.any(Number)</code>, <code>typeof</code>, <code>toBeGreaterThan(0)</code></div>
+      <div class="card"><h4>Was it saved?</h4>Follow the POST with a <strong>GET</strong> and compare to the payload</div>
+    </div>
+
+    <!-- ================= 6. POST JSON ================= -->
+    <h2 id="post-json"><span class="num">6</span>POST – JSON file payload</h2>
+    <p>Same endpoint; the payload lives in a <code>.json</code> file. This separates <strong>data</strong> from <strong>test logic</strong>, keeps tests short, and lets data be reused or edited without touching code.</p>
+
+    <h3>The payload files</h3>
+    <div class="code"><div class="code-head"><span>test-data/booking.json</span><button class="copy">Copy</button></div><pre><code class="language-json">{
+  "firstname": "Jim",
+  "lastname": "Brown",
+  "totalprice": 111,
+  "depositpaid": true,
+  "bookingdates": {
+    "checkin": "2026-12-01",
+    "checkout": "2026-12-05"
+  },
+  "additionalneeds": "Breakfast"
+}</code></pre></div>
+    <div class="code"><div class="code-head"><span>test-data/invalid-booking.json</span><button class="copy">Copy</button></div><pre><code class="language-json">{
+  "lastname": "Brown",
+  "totalprice": 111,
+  "depositpaid": true,
+  "bookingdates": { "checkin": "2026-12-01", "checkout": "2026-12-05" }
+}</code></pre></div>
+    <div class="warn"><strong>JSON rules</strong>Double quotes only · no trailing commas · no comments.</div>
+
+    <h3>Two ways to load JSON</h3>
+    <div class="code"><div class="code-head"><span>Way 1 and Way 2</span><button class="copy">Copy</button></div><pre><code class="language-typescript">import fs from 'fs';
+import path from 'path';
+
+// WAY 1: import (needs "resolveJsonModule": true)
+import bookingData from '../test-data/booking.json';
+
+// WAY 2: read the file with fs
+function readJson(fileName: string) {
+  const filePath = path.join(__dirname, '../test-data', fileName);
+  const text = fs.readFileSync(filePath, 'utf-8');   // file → text
+  return JSON.parse(text);                           // text → object
+}
+const payload = readJson('booking.json');</code></pre></div>
+    <div class="table-wrap"><table>
+      <tr><th></th><th>import</th><th>fs + JSON.parse</th></tr>
+      <tr><td>Code</td><td>One line</td><td>Small helper</td></tr>
+      <tr><td>Setup</td><td>Needs <code>resolveJsonModule</code></td><td>Works anywhere</td></tr>
+      <tr><td>Autocomplete</td><td>✅ TypeScript knows the fields</td><td>❌ <code>any</code> unless typed</td></tr>
+      <tr><td>Fresh copy each time</td><td>❌ One shared object</td><td>✅ New object per call</td></tr>
+      <tr><td>File name at runtime</td><td>❌ Fixed path</td><td>✅ <code>readJson(name)</code></td></tr>
+    </table></div>
+
+    <h3>Overriding fields</h3>
+    <div class="code"><div class="code-head"><span>Copy first, then change</span><button class="copy">Copy</button></div><pre><code class="language-typescript">// Top-level override
+const payload = { ...bookingData, firstname: 'Ravi', totalprice: 2500 };
+
+// Nested override – spread the nested object too
+const payload2 = {
+  ...bookingData,
+  bookingdates: { ...bookingData.bookingdates, checkout: '2026-12-20' },
+};
+
+// Full independent deep copy
+const payload3 = structuredClone(bookingData);
+payload3.bookingdates.checkout = '2026-12-20';</code></pre></div>
+    <div class="bad"><strong>Never modify imported JSON directly</strong><code>bookingData.firstname = 'X'</code> changes the shared object – every later test in that file sees <code>'X'</code>. Always copy first.</div>
+    <div class="warn"><strong>Spread is shallow</strong><code>{ ...bookingData, bookingdates: { checkout: 'x' } }</code> replaces the <em>whole</em> <code>bookingdates</code> object – <code>checkin</code> is lost.</div>
+
+    <h3>Key tests</h3>
+    <div class="code"><div class="code-head"><span>tests/03-post-json.spec.ts (key tests)</span><button class="copy">Copy</button></div><pre><code class="language-typescript">test('POST using imported JSON payload', async ({ request }) =&gt; {
+  const response = await request.post(`${BASE_URL}/booking`, { data: bookingData });
+
+  expect(response.status()).toBe(200);
+  const body = await response.json();
+  expect(body.bookingid).toEqual(expect.any(Number));
+  expect(body.booking).toEqual(bookingData);
+});
+
+test('POST using JSON payload with override', async ({ request }) =&gt; {
+  const payload = { ...bookingData, firstname: 'Ravi', totalprice: 2500 };
+  const body = await (await request.post(`${BASE_URL}/booking`, { data: payload })).json();
+
+  expect(body.booking.firstname).toBe('Ravi');               // overridden
+  expect(body.booking.lastname).toBe(bookingData.lastname);  // kept from file
+});
+
+test('POST with invalid JSON payload fails', async ({ request }) =&gt; {
+  const response = await request.post(`${BASE_URL}/booking`, { data: readJson('invalid-booking.json') });
+  expect(response.status()).toBe(500);
+  expect(response.ok()).toBeFalsy();
+});</code></pre></div>
+
+    <!-- ================= 7. AUTH ================= -->
+    <h2 id="auth"><span class="num">7</span>Authentication &amp; hooks</h2>
+    <p>PUT, PATCH and DELETE need a <strong>token</strong>. Without one, Restful-Booker returns <strong>403 Forbidden</strong>. Every test in those lessons follows the same flow:</p>
+    <div class="flow">
+      <div class="flow-step"><div class="n">1</div><div><code>POST /auth</code> with username + password → receive a <strong>token</strong></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><div class="n">2</div><div><code>POST /booking</code> → receive a <strong>bookingid</strong> to work on</div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><div class="n">3</div><div><code>PUT</code> / <code>PATCH</code> / <code>DELETE /booking/{bookingid}</code> with the token in the header</div></div>
+    </div>
+
+    <h3>Ways to send auth</h3>
+    <div class="code"><div class="code-head"><span>Headers</span><button class="copy">Copy</button></div><pre><code class="language-typescript">// Restful-Booker: token as a cookie
+headers: { Cookie: `token=${token}` }
+
+// Restful-Booker also accepts Basic auth (username:password in base64)
+headers: { Authorization: `Basic ${Buffer.from('admin:password123').toString('base64')}` }
+
+// Most real APIs: Bearer token
+headers: { Authorization: `Bearer ${token}` }</code></pre></div>
+
+    <h3>tests/helpers.ts – plain functions, not fixtures</h3>
+    <div class="code"><div class="code-head"><span>tests/helpers.ts</span><button class="copy">Copy</button></div><pre><code class="language-typescript">import { expect, APIRequestContext } from '@playwright/test';
+import bookingData from '../test-data/booking.json';
+
+export const BASE_URL = 'https://restful-booker.herokuapp.com';
+
+/** POST /auth → returns a token */
+export async function getToken(request: APIRequestContext): Promise&lt;string&gt; {
+  const response = await request.post(`${BASE_URL}/auth`, {
+    data: { username: 'admin', password: 'password123' },
+  });
+  expect(response.status()).toBe(200);
+
+  const body = await response.json();
+  expect(body.token).toEqual(expect.any(String));
+  return body.token;
+}
+
+/** POST /booking → returns the new bookingid */
+export async function createBooking(
+  request: APIRequestContext,
+  payload: object = bookingData,
+): Promise&lt;number&gt; {
+  const response = await request.post(`${BASE_URL}/booking`, { data: payload });
+  expect(response.status()).toBe(200);
+  return (await response.json()).bookingid;
+}</code></pre></div>
+    <p>Not ending in <code>.spec.ts</code> means Playwright treats it as a normal code file, not a test file.</p>
+
+    <h3>Hooks: beforeEach and afterEach</h3>
+    <div class="code"><div class="code-head"><span>Pattern used in Lessons 4–6</span><button class="copy">Copy</button></div><pre><code class="language-typescript">test.describe('...', () =&gt; {
+  let token: string;          // declared OUTSIDE so hooks and tests share them
+  let bookingId: number;
+
+  test.beforeEach(async ({ request }) =&gt; {        // before EVERY test
+    token = await getToken(request);
+    bookingId = await createBooking(request);
+  });
+
+  test.afterEach(async ({ request }) =&gt; {         // after EVERY test, even on failure
+    await request.delete(`${BASE_URL}/booking/${bookingId}`, {
+      headers: { Cookie: `token=${token}` },
+    });
+  });
+
+  test('...', async ({ request }) =&gt; { /* uses token and bookingId */ });
+});</code></pre></div>
+    <div class="table-wrap"><table>
+      <tr><th>Hook</th><th>Runs</th><th>Can use <code>request</code>?</th></tr>
+      <tr><td><code>test.beforeEach</code></td><td>Before every test</td><td>✅</td></tr>
+      <tr><td><code>test.afterEach</code></td><td>After every test (even if it failed)</td><td>✅</td></tr>
+      <tr><td><code>test.beforeAll</code></td><td>Once, before all tests in the group</td><td>❌ – <code>request</code> is per-test; use <code>request.newContext()</code> instead</td></tr>
+      <tr><td><code>test.afterAll</code></td><td>Once, after all tests</td><td>❌ same reason</td></tr>
+    </table></div>
+
+    <!-- ================= 8. PUT ================= -->
+    <h2 id="put"><span class="num">8</span>PUT – full update</h2>
+    <p>PUT <strong>replaces the whole booking</strong>. You must send <strong>every field</strong>. Token required.</p>
+    <div class="code"><div class="code-head"><span>test-data/update-booking.json</span><button class="copy">Copy</button></div><pre><code class="language-json">{
+  "firstname": "James",
+  "lastname": "Smith",
+  "totalprice": 250,
+  "depositpaid": false,
+  "bookingdates": { "checkin": "2026-12-10", "checkout": "2026-12-15" },
+  "additionalneeds": "Lunch"
+}</code></pre></div>
+
+    <div class="code"><div class="code-head"><span>tests/04-put.spec.ts</span><button class="copy">Copy</button></div><pre><code class="language-typescript">import { test, expect } from '@playwright/test';
+import { BASE_URL, getToken, createBooking } from './helpers';
+import bookingData from '../test-data/booking.json';
+import updateData from '../test-data/update-booking.json';
+
+test.describe('Lesson 4 - PUT (full update)', () =&gt; {
+  let token: string;
+  let bookingId: number;
+
+  test.beforeEach(async ({ request }) =&gt; {
+    token = await getToken(request);
+    bookingId = await createBooking(request);   // starts as booking.json
+  });
+
+  test.afterEach(async ({ request }) =&gt; {
+    await request.delete(`${BASE_URL}/booking/${bookingId}`, { headers: { Cookie: `token=${token}` } });
+  });
+
+  test('PUT with inline payload', async ({ request }) =&gt; {
+    const payload = {
+      firstname: 'Ravi', lastname: 'Das', totalprice: 3000, depositpaid: true,
+      bookingdates: { checkin: '2027-01-01', checkout: '2027-01-10' },
+      additionalneeds: 'Dinner',
+    };
+
+    const response = await request.put(`${BASE_URL}/booking/${bookingId}`, {
+      data: payload,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Cookie: `token=${token}` },
+    });
+
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toEqual(payload);
+
+    // Verify saved
+    const getResponse = await request.get(`${BASE_URL}/booking/${bookingId}`);
+    expect(await getResponse.json()).toEqual(payload);
+  });
+
+  test('PUT with JSON payload', async ({ request }) =&gt; {
+    const response = await request.put(`${BASE_URL}/booking/${bookingId}`, {
+      data: updateData,
+      headers: { Cookie: `token=${token}` },
+    });
+    expect(response.status()).toBe(200);
+    const body = await response.json();
+    expect(body).toEqual(updateData);
+    expect(body.firstname).not.toBe(bookingData.firstname);
+  });
+
+  test('PUT with JSON payload and override', async ({ request }) =&gt; {
+    const payload = { ...updateData, totalprice: 5000 };
+    const response = await request.put(`${BASE_URL}/booking/${bookingId}`, {
+      data: payload, headers: { Cookie: `token=${token}` },
+    });
+    expect(response.status()).toBe(200);
+    expect((await response.json()).totalprice).toBe(5000);
+  });
+
+  test('PUT with Basic auth', async ({ request }) =&gt; {
+    const basic = Buffer.from('admin:password123').toString('base64');
+    const response = await request.put(`${BASE_URL}/booking/${bookingId}`, {
+      data: updateData, headers: { Authorization: `Basic ${basic}` },
+    });
+    expect(response.status()).toBe(200);
+  });
+
+  test('PUT without token returns 403', async ({ request }) =&gt; {
+    const response = await request.put(`${BASE_URL}/booking/${bookingId}`, { data: updateData });
+
+    expect(response.status()).toBe(403);
+    expect(response.statusText()).toBe('Forbidden');
+    expect(await response.text()).toBe('Forbidden');
+
+    // Data unchanged
+    const getResponse = await request.get(`${BASE_URL}/booking/${bookingId}`);
+    expect(await getResponse.json()).toEqual(bookingData);
+  });
+
+  test('PUT with invalid token returns 403', async ({ request }) =&gt; {
+    const response = await request.put(`${BASE_URL}/booking/${bookingId}`, {
+      data: updateData, headers: { Cookie: 'token=invalid-token-123' },
+    });
+    expect(response.status()).toBe(403);
+  });
+
+  test('PUT with only some fields is rejected', async ({ request }) =&gt; {
+    const response = await request.put(`${BASE_URL}/booking/${bookingId}`, {
+      data: { firstname: 'OnlyName' }, headers: { Cookie: `token=${token}` },
+    });
+    expect(response.ok()).toBeFalsy();   // PUT needs ALL fields
+  });
+});</code></pre></div>
+
+    <!-- ================= 9. PATCH ================= -->
+    <h2 id="patch"><span class="num">9</span>PATCH – partial update</h2>
+    <p>PATCH <strong>changes only the fields you send</strong>; everything else stays. Token required.</p>
+    <div class="code"><div class="code-head"><span>test-data/partial-update-booking.json</span><button class="copy">Copy</button></div><pre><code class="language-json">{
+  "firstname": "Updated",
+  "totalprice": 999
+}</code></pre></div>
+
+    <div class="code"><div class="code-head"><span>tests/05-patch.spec.ts</span><button class="copy">Copy</button></div><pre><code class="language-typescript">import { test, expect } from '@playwright/test';
+import { BASE_URL, getToken, createBooking } from './helpers';
+import bookingData from '../test-data/booking.json';
+import partialData from '../test-data/partial-update-booking.json';
+
+test.describe('Lesson 5 - PATCH (partial update)', () =&gt; {
+  let token: string;
+  let bookingId: number;
+
+  test.beforeEach(async ({ request }) =&gt; {
+    token = await getToken(request);
+    bookingId = await createBooking(request);
+  });
+
+  test.afterEach(async ({ request }) =&gt; {
+    await request.delete(`${BASE_URL}/booking/${bookingId}`, { headers: { Cookie: `token=${token}` } });
+  });
+
+  test('PATCH one field with inline payload', async ({ request }) =&gt; {
+    const payload = { additionalneeds: 'Dinner' };
+
+    const response = await request.patch(`${BASE_URL}/booking/${bookingId}`, {
+      data: payload,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Cookie: `token=${token}` },
+    });
+
+    expect(response.status()).toBe(200);
+    const body = await response.json();
+    expect(body.additionalneeds).toBe('Dinner');           // changed
+    expect(body.firstname).toBe(bookingData.firstname);    // unchanged
+
+    // Strongest check: original with ONLY that field changed
+    expect(body).toEqual({ ...bookingData, additionalneeds: 'Dinner' });
+  });
+
+  test('PATCH with JSON payload', async ({ request }) =&gt; {
+    const response = await request.patch(`${BASE_URL}/booking/${bookingId}`, {
+      data: partialData, headers: { Cookie: `token=${token}` },
+    });
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toEqual({ ...bookingData, ...partialData });
+  });
+
+  test('PATCH booking dates (nested)', async ({ request }) =&gt; {
+    const payload = { bookingdates: { checkin: '2027-02-01', checkout: '2027-02-05' } };
+    const response = await request.patch(`${BASE_URL}/booking/${bookingId}`, {
+      data: payload, headers: { Cookie: `token=${token}` },
+    });
+    expect(response.status()).toBe(200);
+    expect((await response.json()).bookingdates).toEqual(payload.bookingdates);
+  });
+
+  test('PATCH change is saved', async ({ request }) =&gt; {
+    await request.patch(`${BASE_URL}/booking/${bookingId}`, {
+      data: { depositpaid: false }, headers: { Cookie: `token=${token}` },
+    });
+    const body = await (await request.get(`${BASE_URL}/booking/${bookingId}`)).json();
+    expect(body.depositpaid).toBe(false);
+  });
+
+  test('PATCH without token returns 403', async ({ request }) =&gt; {
+    const response = await request.patch(`${BASE_URL}/booking/${bookingId}`, { data: { firstname: 'Hacker' } });
+    expect(response.status()).toBe(403);
+
+    const body = await (await request.get(`${BASE_URL}/booking/${bookingId}`)).json();
+    expect(body.firstname).toBe(bookingData.firstname);   // unchanged
+  });
+});</code></pre></div>
+
+    <!-- ================= 10. DELETE ================= -->
+    <h2 id="delete"><span class="num">10</span>DELETE – remove</h2>
+    <p>DELETE <strong>has no body</strong>. The proof it worked: a <strong>GET afterwards returns 404</strong>. Token required.</p>
+    <div class="code"><div class="code-head"><span>tests/06-delete.spec.ts</span><button class="copy">Copy</button></div><pre><code class="language-typescript">import { test, expect } from '@playwright/test';
+import { BASE_URL, getToken, createBooking } from './helpers';
+
+test.describe('Lesson 6 - DELETE', () =&gt; {
+  let token: string;
+  let bookingId: number;
+
+  test.beforeEach(async ({ request }) =&gt; {
+    token = await getToken(request);
+    bookingId = await createBooking(request);
+  });
+
+  // Safety cleanup – a second delete just fails quietly
+  test.afterEach(async ({ request }) =&gt; {
+    await request.delete(`${BASE_URL}/booking/${bookingId}`, { headers: { Cookie: `token=${token}` } });
+  });
+
+  test('DELETE removes the booking', async ({ request }) =&gt; {
+    const response = await request.delete(`${BASE_URL}/booking/${bookingId}`, {
+      headers: { Cookie: `token=${token}` },
+    });
+
+    expect(response.status()).toBe(201);                 // Restful-Booker quirk
+    expect(response.statusText()).toBe('Created');
+    expect(await response.text()).toBe('Created');      // plain text
+
+    const getResponse = await request.get(`${BASE_URL}/booking/${bookingId}`);
+    expect(getResponse.status()).toBe(404);             // proof it's gone
+  });
+
+  test('DELETE with Basic auth', async ({ request }) =&gt; {
+    const basic = Buffer.from('admin:password123').toString('base64');
+    const response = await request.delete(`${BASE_URL}/booking/${bookingId}`, {
+      headers: { Authorization: `Basic ${basic}` },
+    });
+    expect(response.status()).toBe(201);
+  });
+
+  test('DELETE without token returns 403 and keeps the booking', async ({ request }) =&gt; {
+    const response = await request.delete(`${BASE_URL}/booking/${bookingId}`);
+    expect(response.status()).toBe(403);
+    expect(await response.text()).toBe('Forbidden');
+
+    const getResponse = await request.get(`${BASE_URL}/booking/${bookingId}`);
+    expect(getResponse.status()).toBe(200);              // still exists
+  });
+
+  test('DELETE with invalid token returns 403', async ({ request }) =&gt; {
+    const response = await request.delete(`${BASE_URL}/booking/${bookingId}`, {
+      headers: { Cookie: 'token=invalid-token-123' },
+    });
+    expect(response.status()).toBe(403);
+  });
+
+  test('DELETE twice – second call fails', async ({ request }) =&gt; {
+    const headers = { Cookie: `token=${token}` };
+    expect((await request.delete(`${BASE_URL}/booking/${bookingId}`, { headers })).status()).toBe(201);
+
+    const second = await request.delete(`${BASE_URL}/booking/${bookingId}`, { headers });
+    expect(second.ok()).toBeFalsy();                     // Restful-Booker: 405
+  });
+
+  test('DELETE non-existent booking fails', async ({ request }) =&gt; {
+    const response = await request.delete(`${BASE_URL}/booking/999999999`, {
+      headers: { Cookie: `token=${token}` },
+    });
+    expect(response.ok()).toBeFalsy();
+  });
+});</code></pre></div>
+
+    <!-- ================= 11. COMPARE ================= -->
+    <h2 id="compare"><span class="num">11</span>The methods compared</h2>
+    <div class="table-wrap"><table>
+      <tr><th></th><th>GET</th><th>POST</th><th>PUT</th><th>PATCH</th><th>DELETE</th></tr>
+      <tr><td><strong>Purpose</strong></td><td>Read</td><td>Create</td><td>Replace all</td><td>Change some</td><td>Remove</td></tr>
+      <tr><td><strong>Body</strong></td><td>None</td><td>Full</td><td><strong>Full</strong></td><td><strong>Only changed fields</strong></td><td>None</td></tr>
+      <tr><td><strong>Token</strong></td><td>No</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td><strong>Success</strong></td><td>200</td><td>200 (often 201 elsewhere)</td><td>200</td><td>200</td><td>201 (quirk)</td></tr>
+      <tr><td><strong>No token</strong></td><td>–</td><td>–</td><td>403</td><td>403</td><td>403</td></tr>
+      <tr><td><strong>Idempotent?</strong></td><td>Yes</td><td><strong>No</strong></td><td>Yes</td><td>Depends</td><td>Yes</td></tr>
+      <tr><td><strong>Verify with</strong></td><td>–</td><td>GET = payload</td><td>GET = payload</td><td>GET: changed + unchanged fields</td><td>GET = <strong>404</strong></td></tr>
+    </table></div>
+
+    <h3>Restful-Booker quirks</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Situation</th><th>Restful-Booker</th><th>Well-designed API</th></tr>
+      <tr><td>Create booking</td><td>200</td><td>201</td></tr>
+      <tr><td>Delete booking</td><td>201 "Created"</td><td>200 or 204</td></tr>
+      <tr><td>Health check <code>/ping</code></td><td>201</td><td>200</td></tr>
+      <tr><td>Missing required field</td><td>500</td><td>400</td></tr>
+      <tr><td>Failed login</td><td>200 with <code>{ reason: "Bad credentials" }</code></td><td>401</td></tr>
+      <tr><td>PUT/DELETE non-existent</td><td>405</td><td>404</td></tr>
+    </table></div>
+
+    <!-- ================= 12. ASSERTIONS ================= -->
+    <h2 id="assertions"><span class="num">12</span>Assertion cheat sheet</h2>
+
+    <h3>Response code</h3>
+    <div class="code"><div class="code-head"><span>Status</span><button class="copy">Copy</button></div><pre><code class="language-typescript">expect(response.status()).toBe(200);
+expect(response.ok()).toBeTruthy();          // any 2xx
+expect(response.ok()).toBeFalsy();           // any failure (useful when exact code varies)
+expect(response.statusText()).toBe('OK');
+expect([200, 201]).toContain(response.status());   // one of several</code></pre></div>
+
+    <h3>Headers</h3>
+    <div class="code"><div class="code-head"><span>Headers</span><button class="copy">Copy</button></div><pre><code class="language-typescript">expect(response.headers()['content-type']).toContain('application/json');
+expect(response.headers()).toHaveProperty('content-length');</code></pre></div>
+
+    <h3>Response data</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Matcher</th><th>Checks</th><th>Example</th></tr>
+      <tr><td><code>toBe</code></td><td>Exact (numbers, strings, booleans)</td><td><code>expect(body.firstname).toBe('Jim')</code></td></tr>
+      <tr><td><code>toEqual</code></td><td>Deep equality (objects, arrays)</td><td><code>expect(body.booking).toEqual(payload)</code></td></tr>
+      <tr><td><code>toMatchObject</code></td><td>Contains at least these fields</td><td><code>expect(body).toMatchObject({ firstname: 'Jim' })</code></td></tr>
+      <tr><td><code>toHaveProperty</code></td><td>Field exists (dot paths OK)</td><td><code>expect(body).toHaveProperty('bookingdates.checkin')</code></td></tr>
+      <tr><td><code>expect.any(Type)</code></td><td>Any value of that type</td><td><code>expect(body.bookingid).toEqual(expect.any(Number))</code></td></tr>
+      <tr><td><code>typeof</code></td><td>Runtime type</td><td><code>expect(typeof body.totalprice).toBe('number')</code></td></tr>
+      <tr><td><code>toContain</code></td><td>Array has item / string has text</td><td><code>expect(ids).toContain(bookingId)</code></td></tr>
+      <tr><td><code>toHaveLength</code></td><td>Array/string length</td><td><code>expect(results).toHaveLength(1)</code></td></tr>
+      <tr><td><code>toBeGreaterThan</code></td><td>Number comparison</td><td><code>expect(body.length).toBeGreaterThan(0)</code></td></tr>
+      <tr><td><code>toBeTruthy</code> / <code>toBeFalsy</code></td><td>Truthy / falsy</td><td><code>expect(body.token).toBeTruthy()</code></td></tr>
+      <tr><td><code>.not</code></td><td>Reverse any matcher</td><td><code>expect(body).not.toHaveProperty('token')</code></td></tr>
+    </table></div>
+
+    <h3>toBe vs toEqual vs toMatchObject</h3>
+    <div class="code"><div class="code-head"><span>The difference</span><button class="copy">Copy</button></div><pre><code class="language-typescript">expect(200).toBe(200);                                   // ✅ primitives → toBe
+expect({ a: 1 }).toBe({ a: 1 });                         // ❌ two different objects
+expect({ a: 1 }).toEqual({ a: 1 });                      // ✅ same content
+
+const res = { firstname: 'Jim', lastname: 'Brown' };
+expect(res).toEqual({ firstname: 'Jim' });               // ❌ must match ALL fields
+expect(res).toMatchObject({ firstname: 'Jim' });         // ✅ only listed fields</code></pre></div>
+
+    <!-- ================= 13. MISTAKES ================= -->
+    <h2 id="mistakes"><span class="num">13</span>Mistakes &amp; fixes from today</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+      <tr><td><code>console.log(response)</code> prints a strange object</td><td>That's the response wrapper, not the data</td><td><code>console.log(await response.json())</code></td></tr>
+      <tr><td>Loop prints <code>undefined</code> repeatedly</td><td>Looping over <code>ids</code> (numbers) but reading <code>.bookingid</code></td><td>Loop <code>body</code> with <code>.bookingid</code>, or loop <code>ids</code> and print the value</td></tr>
+      <tr><td><code>Cannot find name 'fs'</code> / <code>'path'</code> / <code>'__dirname'</code></td><td><code>@types/node</code> missing, or VS Code hasn't read the new <code>tsconfig.json</code></td><td><code>npm i -D @types/node</code>; then Ctrl+Shift+P → <em>TypeScript: Restart TS Server</em></td></tr>
+      <tr><td>Red underline on <code>import ... from '...json'</code></td><td><code>resolveJsonModule</code> not enabled</td><td>Add <code>"resolveJsonModule": true</code> to <code>tsconfig.json</code></td></tr>
+      <tr><td><code>Property 'status' does not exist on type 'Promise...'</code></td><td>Missing <code>await</code></td><td><code>const response = await request.get(...)</code></td></tr>
+      <tr><td>Unused <code>request</code> in import</td><td><code>import { test, expect, request }</code> – the import isn't the fixture</td><td>Use <code>import { test, expect }</code>; the fixture comes from <code>async ({ request })</code></td></tr>
+      <tr><td><code>SyntaxError</code> from <code>response.json()</code></td><td>Response is plain text (404, 403, DELETE)</td><td>Use <code>await response.text()</code></td></tr>
+      <tr><td>Later tests see changed data</td><td>Modified imported JSON directly</td><td>Copy first: <code>{ ...data, field: x }</code> or <code>structuredClone(data)</code></td></tr>
+      <tr><td>Tests pass but VS Code shows errors</td><td>Playwright doesn't type-check</td><td>Run <code>npx tsc</code></td></tr>
+      <tr><td><code>read ECONNRESET</code></td><td>Public server dropped the connection</td><td>Re-run; not a code problem</td></tr>
+    </table></div>
+
+    <h3>The await rule</h3>
+    <div class="code"><div class="code-head"><span>When to await</span><button class="copy">Copy</button></div><pre><code class="language-typescript">const response = await request.get(url);   // ✅ await – network call
+const body = await response.json();        // ✅ await – reading the body
+const text = await response.text();        // ✅ await – reading the body
+
+response.status();                         // no await – already available
+response.ok();                             // no await
+response.headers();                        // no await</code></pre></div>
+
+    <!-- ================= 14. INTERVIEW ================= -->
+    <h2 id="interview"><span class="num">14</span>Interview Q&amp;A</h2>
+    <p>Try answering aloud before opening each one.</p>
+
+    <h3>Basics</h3>
+    <details class="quiz"><summary>What is <code>request</code> in <code>async ({ request })</code>?</summary><div class="answer"><p>Playwright's built-in fixture. It gives each test an <code>APIRequestContext</code> – an HTTP client with <code>get</code>, <code>post</code>, <code>put</code>, <code>patch</code> and <code>delete</code>. Playwright creates it before the test and disposes it after.</p></div></details>
+    <details class="quiz"><summary>Does Playwright fail a test automatically on a 404 or 500?</summary><div class="answer"><p>No. The response is returned normally and your <code>expect</code> decides. To throw on non-2xx, pass <code>{ failOnStatusCode: true }</code>.</p></div></details>
+    <details class="quiz"><summary>How do you send a JSON body?</summary><div class="answer"><p><code>request.post(url, { data: payload })</code>. Playwright serialises the object to JSON and sets <code>Content-Type: application/json</code>.</p></div></details>
+    <details class="quiz"><summary>Path parameter vs query parameter?</summary><div class="answer"><p>Path identifies one resource: <code>/booking/123</code>. Query filters or modifies a request: <code>/booking?firstname=Jim</code>, sent with the <code>params</code> option.</p></div></details>
+    <details class="quiz"><summary>How do you measure response time?</summary><div class="answer"><p>Take <code>Date.now()</code> before and after the request, subtract, and assert with <code>toBeLessThan</code>.</p></div></details>
+
+    <h3>Methods</h3>
+    <details class="quiz"><summary>Does a GET request have a body?</summary><div class="answer"><p>No. Data is sent in the URL as path or query parameters.</p></div></details>
+    <details class="quiz"><summary>POST vs PUT?</summary><div class="answer"><p>POST creates a new resource and the server assigns the id. PUT replaces an existing resource at a known id.</p></div></details>
+    <details class="quiz"><summary>PUT vs PATCH?</summary><div class="answer"><p>PUT replaces the whole resource – you send every field. PATCH changes only the fields you send. Restful-Booker rejects a PUT with missing fields.</p></div></details>
+    <details class="quiz"><summary>Which methods are idempotent?</summary><div class="answer"><p>GET, PUT and DELETE – repeating them leaves the same final state. POST is not (each call creates a new resource). PATCH can be, depending on the change.</p></div></details>
+    <details class="quiz"><summary>What status should a successful create return?</summary><div class="answer"><p>Usually 201 Created. Restful-Booker returns 200 – assert what the API documents, and flag deviations.</p></div></details>
+
+    <h3>Assertions</h3>
+    <details class="quiz"><summary>toBe vs toEqual?</summary><div class="answer"><p><code>toBe</code> checks exact identity – for numbers, strings, booleans. <code>toEqual</code> compares content deeply – for objects and arrays.</p></div></details>
+    <details class="quiz"><summary>toEqual vs toMatchObject?</summary><div class="answer"><p><code>toEqual</code> requires every field to match. <code>toMatchObject</code> checks only the fields you list, ignoring extras.</p></div></details>
+    <details class="quiz"><summary>How do you assert a value you can't predict, like a new id?</summary><div class="answer"><p>Check type and existence: <code>expect(body.bookingid).toEqual(expect.any(Number))</code>, or <code>typeof</code>, or <code>toBeGreaterThan(0)</code>.</p></div></details>
+    <details class="quiz"><summary>How do you check a nested field exists?</summary><div class="answer"><p><code>expect(body).toHaveProperty('bookingdates.checkin')</code>.</p></div></details>
+    <details class="quiz"><summary>Why GET after POST/PUT/PATCH?</summary><div class="answer"><p>To prove the change was <em>saved</em>, not just echoed back in the response.</p></div></details>
+    <details class="quiz"><summary>How do you prove a PATCH didn't change other fields?</summary><div class="answer"><p>Compare against the original merged with the patch: <code>expect(body).toEqual({ ...original, ...patch })</code>.</p></div></details>
+    <details class="quiz"><summary>How do you prove a DELETE worked?</summary><div class="answer"><p>GET the same id and assert 404.</p></div></details>
+
+    <h3>Auth</h3>
+    <details class="quiz"><summary>How do you pass an auth token in Playwright?</summary><div class="answer"><p>In the <code>headers</code> option: <code>Cookie: token=...</code> (Restful-Booker), <code>Authorization: Bearer ...</code> (most APIs) or <code>Authorization: Basic base64(user:pass)</code>.</p></div></details>
+    <details class="quiz"><summary>401 vs 403?</summary><div class="answer"><p>401 Unauthorized – the server doesn't know who you are (not authenticated). 403 Forbidden – access denied (authenticated but not allowed, or rejected credentials). Restful-Booker uses 403 for missing or bad tokens.</p></div></details>
+    <details class="quiz"><summary>How do you know which endpoints need auth, and how do you test it?</summary><div class="answer"><p>From the API documentation (Swagger/OpenAPI). For each protected endpoint, write a negative test without a token and assert 401/403, plus check the data didn't change.</p></div></details>
+    <details class="quiz"><summary>How do you create Basic auth?</summary><div class="answer"><p><code>`Basic ${Buffer.from('user:pass').toString('base64')}`</code> in the <code>Authorization</code> header.</p></div></details>
+
+    <h3>Data &amp; structure</h3>
+    <details class="quiz"><summary>How do you read test data from a JSON file?</summary><div class="answer"><p><code>import data from './data.json'</code> (with <code>resolveJsonModule</code>), or <code>JSON.parse(fs.readFileSync(path, 'utf-8'))</code>.</p></div></details>
+    <details class="quiz"><summary>JSON.parse vs JSON.stringify?</summary><div class="answer"><p><code>parse</code>: JSON text → object. <code>stringify</code>: object → JSON text.</p></div></details>
+    <details class="quiz"><summary>How do you change one field of a JSON payload for a test?</summary><div class="answer"><p>Copy and override: <code>{ ...data, firstname: 'X' }</code>. For nested fields, spread the nested object too, or use <code>structuredClone</code>.</p></div></details>
+    <details class="quiz"><summary>What's the risk of modifying imported JSON?</summary><div class="answer"><p>It's one shared object – changes leak into other tests and cause hard-to-find failures.</p></div></details>
+    <details class="quiz"><summary>Why use unique data like Date.now()?</summary><div class="answer"><p>On shared environments it guarantees you find your own record, and avoids clashes between parallel tests.</p></div></details>
+    <details class="quiz"><summary>beforeEach vs beforeAll? Why can't you use request in beforeAll?</summary><div class="answer"><p><code>beforeEach</code> runs before every test; <code>beforeAll</code> once per group. <code>request</code> is a test-scoped fixture, so it doesn't exist in <code>beforeAll</code> – create your own with <code>request.newContext()</code> there.</p></div></details>
+    <details class="quiz"><summary>Why clean up in afterEach?</summary><div class="answer"><p>It runs even when a test fails, so test data never piles up and tests stay independent.</p></div></details>
+
+    <!-- ================= 15. TASKS ================= -->
+    <h2 id="tasks"><span class="num">15</span>Practice tasks</h2>
+    <p>Write these <strong>without looking</strong> at the code above. Tick them off as you go.</p>
+    <div class="card checklist" id="checklist">
+      <label><input type="checkbox"> GET <code>/booking/abc</code> (letters) and assert 404.</label>
+      <label><input type="checkbox"> GET all bookings and assert every item has a numeric <code>bookingid</code> using <code>.every()</code>.</label>
+      <label><input type="checkbox"> POST a booking with <code>totalprice: 'abc'</code> – print the status and body. What did the API store?</label>
+      <label><input type="checkbox"> POST a booking from <code>booking.json</code> with a unique firstname (<code>Date.now()</code>), then find it via query params.</label>
+      <label><input type="checkbox"> Call <code>POST /auth</code> with a wrong password – assert <code>reason</code> is <code>'Bad credentials'</code> and there's no <code>token</code>.</label>
+      <label><input type="checkbox"> PUT using <code>update-booking.json</code> with only the checkout date overridden (nested spread).</label>
+      <label><input type="checkbox"> PATCH only <code>lastname</code> and prove every other field is unchanged with one <code>toEqual</code>.</label>
+      <label><input type="checkbox"> PATCH with Basic auth instead of a token.</label>
+      <label><input type="checkbox"> Write a full CRUD flow in one test using <code>test.step</code>: create → get → put → patch → delete → get (404).</label>
+      <label><input type="checkbox"> Rewrite one test using <code>readJson()</code> instead of <code>import</code>.</label>
+    </div>
+
+    <details class="quiz">
+      <summary>Hint: full CRUD flow with test.step</summary>
+      <div class="answer">
+        <div class="code"><div class="code-head"><span>One possible answer</span><button class="copy">Copy</button></div><pre><code class="language-typescript">test('full CRUD flow', async ({ request }) =&gt; {
+  const token = await getToken(request);
+  const headers = { Cookie: `token=${token}` };
+  let id = 0;
+
+  await test.step('create', async () =&gt; {
+    const res = await request.post(`${BASE_URL}/booking`, { data: bookingData });
+    expect(res.status()).toBe(200);
+    id = (await res.json()).bookingid;
+  });
+
+  await test.step('read', async () =&gt; {
+    const res = await request.get(`${BASE_URL}/booking/${id}`);
+    expect(await res.json()).toEqual(bookingData);
+  });
+
+  await test.step('full update', async () =&gt; {
+    const res = await request.put(`${BASE_URL}/booking/${id}`, { data: updateData, headers });
+    expect(await res.json()).toEqual(updateData);
+  });
+
+  await test.step('partial update', async () =&gt; {
+    const res = await request.patch(`${BASE_URL}/booking/${id}`, { data: { totalprice: 1 }, headers });
+    expect((await res.json()).totalprice).toBe(1);
+  });
+
+  await test.step('delete', async () =&gt; {
+    const res = await request.delete(`${BASE_URL}/booking/${id}`, { headers });
+    expect(res.status()).toBe(201);
+  });
+
+  await test.step('confirm deleted', async () =&gt; {
+    const res = await request.get(`${BASE_URL}/booking/${id}`);
+    expect(res.status()).toBe(404);
+  });
+});</code></pre></div>
+      </div>
+    </details>
+
+    <!-- ================= 16. COMMANDS ================= -->
+    <h2 id="commands"><span class="num">16</span>Commands</h2>
+    <div class="code"><div class="code-head"><span>Terminal</span><button class="copy">Copy</button></div><pre><code class="language-bash">npx playwright test                              # all tests
+npx playwright test tests/04-put.spec.ts         # one file
+npx playwright test -g "without token"           # tests whose title matches
+npx playwright test --workers=1                  # one at a time
+npx playwright test --last-failed                # re-run failures only
+npx playwright test --list                       # list without running
+npx playwright show-report                       # open HTML report
+npx tsc                                          # type-check (no output = no errors)</code></pre></div>
+
+    <footer>Study guide for the <code>playwright-api-practice</code> workspace · Restful-Booker · plain Playwright with the built-in <code>request</code> fixture.</footer>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+  try { if (window.hljs) hljs.highlightAll(); } catch (e) {}
+
+  document.querySelectorAll('.code').forEach(function (block) {
+    var btn = block.querySelector('.copy');
+    var code = block.querySelector('code');
+    if (!btn || !code) return;
+    btn.addEventListener('click', function () {
+      var text = code.innerText;
+      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+      } else { fallbackCopy(text); done(); }
+    });
+  });
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  var toc = document.getElementById('toc');
+  var mobile = document.getElementById('toc-mobile');
+  if (toc && mobile) {
+    mobile.innerHTML = toc.innerHTML;
+    mobile.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () { mobile.closest('details').open = false; });
+    });
+  }
+
+  var links = Array.prototype.slice.call(toc.querySelectorAll('a'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function onScroll() {
+    var current = 0;
+    sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < 120) current = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === current); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Practice checklist – remembered in this browser when storage is available
+  var boxes = document.querySelectorAll('#checklist input');
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem('api-practice-tasks') || '[]'); } catch (e) {}
+  boxes.forEach(function (box, i) {
+    box.checked = !!saved[i];
+    box.addEventListener('change', function () {
+      var state = Array.prototype.map.call(boxes, function (b) { return b.checked; });
+      try { localStorage.setItem('api-practice-tasks', JSON.stringify(state)); } catch (e) {}
+    });
+  });
+
+  function toggleTheme() {
+    var root = document.documentElement;
+    var isDark = root.dataset.theme
+      ? root.dataset.theme === 'dark'
+      : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = isDark ? 'light' : 'dark';
+    try { localStorage.setItem('guide-theme', root.dataset.theme); } catch (e) {}
+  }
+  try {
+    var t = localStorage.getItem('guide-theme');
+    if (t) document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</body>
+</html>
